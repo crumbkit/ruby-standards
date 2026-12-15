@@ -1,0 +1,2 @@
+BASE-1 .ruby-version fail
+exit 1

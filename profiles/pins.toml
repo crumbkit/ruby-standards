@@ -1,0 +1,10 @@
+# Where an application that adopts this standard pins its Ruby release, as
+# BASE-1 states it. trew's write-index copies this file into the index it
+# writes, and trew judges the pin against the application's files. bin/pins
+# checks the file and describes its keys and how each pin reads the release.
+
+[[pin]]
+rule = "BASE-1"
+file = ".ruby-version"
+line = "first"
+release = "x.y.z"
