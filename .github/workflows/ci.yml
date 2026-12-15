@@ -1,0 +1,100 @@
+# Checks that every rule in profiles/*.md names a concern group from
+# crumbkit/standards' shared list, that trew's write-index can write this
+# standard's index, the pins in profiles/pins.toml, the template's results
+# script and the workflows.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Each job grants only the permissions it needs.
+permissions: {}
+
+# A new push cancels the run for the previous push, because the newer run
+# checks the same changes and more.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # bin/rule-groups checks each rule's group, and trew's write-index writes
+  # the index an application commits, which fails when a rule is in two
+  # profiles or pins.toml is malformed.
+  rule-groups:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read # actions/checkout reads the three repositories.
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: ruby-standards
+          persist-credentials: false
+      # The pin names the commit of crumbkit/standards whose groups.toml and
+      # bin/rule-groups this standard follows. To use a new group, add it
+      # there first, then move this pin.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: crumbkit/standards
+          ref: 8037ea2632e584beeadcca368b7900e4d8017083
+          path: standards
+          fetch-depth: 0
+          persist-credentials: false
+      # trew v0.5.0, whose write-index writes trew/index/v3.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: crumbkit/trew
+          ref: 725528da81a527b19b0bca7a61ceaf28d1b570da
+          path: trew
+          persist-credentials: false
+      - name: rule-groups
+        run: sh standards/bin/rule-groups ruby-standards
+      # actions/checkout leaves each commit detached, so the script reads
+      # them by their full ids.
+      - name: write-index
+        run: |
+          standards=$(git -C standards rev-parse HEAD)
+          ruby=$(git -C ruby-standards rev-parse HEAD)
+          sh trew/scripts/write-index "$GITHUB_WORKSPACE" \
+            "standards=$standards" "ruby-standards=$ruby" \
+            source=crumbkit/ruby-standards >"$RUNNER_TEMP/index.toml"
+          cat "$RUNNER_TEMP/index.toml"
+
+  # tests/pins.sh tests bin/pins against its fixtures and checks
+  # profiles/pins.toml, the BASE-1 pin that trew reads, and
+  # tests/compliance-results.sh tests the template's results script. The
+  # runner's python3 reads TOML with tomllib.
+  tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read # actions/checkout reads the repository.
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: pins
+        run: sh tests/pins.sh
+      - name: compliance-results
+        run: sh tests/compliance-results.sh
+      - name: shellcheck
+        run: shellcheck templates/compliance-results.sh tests/compliance-results.sh tests/pins.sh
+      # zizmor reads this repository's workflows and the template an
+      # application copies.
+      - name: workflows
+        run: pipx run zizmor==1.31.1 .github/workflows templates/ci.yml
+
+  # trew's judgement of standards.toml, whose one rule, REPO-1, holds each
+  # AGENTS.md to at most 200 words (repo-standards.toml). The reusable
+  # workflow runs `trew validate` and `trew report --gate`, which fails when
+  # a rule is failing or not_readable, and uploads nothing.
+  standards:
+    if: github.event_name == 'pull_request'
+    permissions:
+      contents: read # The reusable workflow's actions/checkout reads the repository.
+    uses: crumbkit/trew/.github/workflows/compliance.yml@725528da81a527b19b0bca7a61ceaf28d1b570da # v0.5.0
+    with:
+      gate: true
