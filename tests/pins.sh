@@ -1,6 +1,7 @@
 #!/bin/sh
-# check calls each test function by name, which shellcheck cannot follow.
-# shellcheck disable=SC2329
+# check calls each test function by name, which shellcheck cannot follow;
+# older shellcheck releases name the finding SC2317, newer ones SC2329.
+# shellcheck disable=SC2317,SC2329
 # Tests bin/pins against the fixtures in tests/pins/ and checks the
 # repository's own profiles/pins.toml against tests/pins.expected. Each test
 # prints "ok" or "FAIL" with its name, and the script exits 1 when any test
