@@ -25,16 +25,15 @@ profiles/
 ├── base.md                  BASE-*  every Ruby application
 └── pins.toml                where an application pins its Ruby release (BASE-1), which trew reads
 templates/
-├── ci.yml                   one workflow with the jobs lint, test, audit, secrets,
-│                            results, standards and compliance
-└── compliance-results.sh    turns the jobs' results into trew/results/v1
+└── ci.yml                   one workflow with the jobs lint, test, audit, secrets,
+                             standards and compliance
 bin/pins                     checks profiles/pins.toml, and judges its pins against a project with --project
 tests/
-├── compliance-results.sh    tests templates/compliance-results.sh
 ├── own-pins/                projects that this repository's pins are judged against
 ├── pins/                    pins.toml fixtures for tests/pins.sh
 ├── pins.sh                  tests bin/pins and checks profiles/pins.toml
-└── pins.expected            the pins this repository's pins.toml names
+├── pins.expected            the pins this repository's pins.toml names
+└── template-ci.sh           checks templates/ci.yml and adoption.md's [[job]] entries
 standards.toml               this repository's own adoption of repo-standards
 repo-standards.toml          its map
 standards/repo-standards.toml its index

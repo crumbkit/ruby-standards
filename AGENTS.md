@@ -20,5 +20,5 @@ Before every push, run:
 
 ```sh
 sh tests/pins.sh
-sh tests/compliance-results.sh
+sh tests/template-ci.sh
 ```

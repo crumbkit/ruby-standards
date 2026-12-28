@@ -1,7 +1,7 @@
 # Adoption
 
 An application adopts this standard in five steps, the same steps as
-crumbkit/standards' adoption.md gives for repo-standards. trew v0.5.0 or
+crumbkit/standards' adoption.md gives for repo-standards. trew v0.8.0 or
 newer reads the files.
 
 1. Commit the index `standards/ruby-standards.toml`. trew's
@@ -15,9 +15,15 @@ newer reads the files.
 
 2. Commit `ruby-standards.toml`, the adoption map, at the repository's
    root. Its format is below.
-3. Name the map in `standards.toml`, which is `trew/standards/v2`:
+3. Name the map in `standards.toml`, declare the suite `gates`, and give
+   each CI job a `[[job]]` that lists the rule and the case its result
+   judges:
 
    ```toml
+   schema = "trew/standards/v3"
+   repository = "<owner>/<application>"
+   set = "crumbkit/standards"
+
    [[adopt]]
    file = "ruby-standards.toml"
    index = "standards/ruby-standards.toml"
@@ -26,14 +32,31 @@ newer reads the files.
    name = "gates"
    groups = ["testing"]
    cases = ["lint", "test", "audit", "secrets"]
+
+   [[job]]
+   name = "lint"
+   judges = ["ruby-standards/BASE-3", "gates/lint"]
+
+   [[job]]
+   name = "test"
+   judges = ["ruby-standards/BASE-4", "gates/test"]
+
+   [[job]]
+   name = "audit"
+   judges = ["ruby-standards/BASE-5", "gates/audit"]
+
+   [[job]]
+   name = "secrets"
+   judges = ["ruby-standards/BASE-6", "gates/secrets"]
    ```
 
-4. Copy `templates/ci.yml` to `.github/workflows/ci.yml` and
-   `templates/compliance-results.sh` to `scripts/compliance-results.sh`,
-   and fill in the places the workflow marks. The `results` job gives
-   BASE-3 to BASE-6 the results of the `lint`, `test`, `audit` and
-   `secrets` jobs, and gives the suite `gates` one case per job. trew
-   judges BASE-1 from the pin in the index.
+4. Copy `templates/ci.yml` to `.github/workflows/ci.yml` and fill in the
+   places the workflow marks. Its `compliance` job passes GitHub's `needs`
+   to trew, which gives BASE-3 to BASE-6 and each case of the suite
+   `gates` the result of the `lint`, `test`, `audit` or `secrets` job that
+   its `[[job]]` names. A job added to the `needs` of `compliance` gets a
+   `[[job]]` in the same change. trew judges BASE-1 from the pin in the
+   index.
 5. Give each rule a reviewer judges, BASE-2, BASE-7 and BASE-8, a
    `[[review]]` in standards.toml. A review goes stale after 90 days.
 
