@@ -1,7 +1,7 @@
 # Checks that every rule in profiles/*.md names a concern group from
 # crumbkit/standards' shared list, that trew's write-index can write this
-# standard's index, the pins in profiles/pins.toml, the template's results
-# script and the workflows.
+# standard's index, the pins in profiles/pins.toml, the template's CI and
+# the workflows.
 name: CI
 
 on:
@@ -65,8 +65,9 @@ jobs:
 
   # tests/pins.sh tests bin/pins against its fixtures and checks
   # profiles/pins.toml, the BASE-1 pin that trew reads, and
-  # tests/compliance-results.sh tests the template's results script. The
-  # runner's python3 reads TOML with tomllib.
+  # tests/template-ci.sh checks the template's compliance job and the
+  # [[job]] entries adoption.md gives. The runner's python3 reads TOML with
+  # tomllib.
   tests:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -78,10 +79,10 @@ jobs:
           persist-credentials: false
       - name: pins
         run: sh tests/pins.sh
-      - name: compliance-results
-        run: sh tests/compliance-results.sh
+      - name: template-ci
+        run: sh tests/template-ci.sh
       - name: shellcheck
-        run: shellcheck templates/compliance-results.sh tests/compliance-results.sh tests/pins.sh
+        run: shellcheck tests/pins.sh tests/template-ci.sh
       # zizmor reads this repository's workflows and the template an
       # application copies.
       - name: workflows

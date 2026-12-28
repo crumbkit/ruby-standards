@@ -1,12 +1,11 @@
 # The CI of a Ruby application that adopts this standard. An application
-# copies it to .github/workflows/ci.yml and templates/compliance-results.sh
-# to scripts/compliance-results.sh, then fills in the places marked
+# copies it to .github/workflows/ci.yml, then fills in the places marked
 # "The application sets". adoption.md describes the steps.
 #
 # The jobs `lint`, `test`, `audit` and `secrets` check BASE-3 to BASE-6.
-# `results` turns their results into a trew/results/v1 file, `compliance`
-# runs trew's report of standards.toml on main and uploads it, and
-# `standards` runs trew's gate on each pull request.
+# `compliance` runs trew's report of standards.toml on main with their
+# results and uploads it, and `standards` runs trew's gate on each pull
+# request.
 name: CI
 
 on:
@@ -131,41 +130,6 @@ jobs:
         if: github.event_name != 'pull_request'
         run: '"$RUNNER_TEMP/gitleaks/gitleaks" dir --redact --no-banner .'
 
-  # The results file of the four jobs. scripts/compliance-results.sh gives
-  # BASE-3 to BASE-6 and the cases of the suite `gates` their jobs' results,
-  # and `compliance` reports with it. It runs when a job fails too, so a
-  # failure shows on the compliance page. The results reach the script
-  # through env, so no expression is interpolated into a shell command.
-  results:
-    needs: [lint, test, audit, secrets]
-    if: >-
-      !cancelled()
-      && github.event_name != 'pull_request'
-      && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-24.04
-    timeout-minutes: 5
-    permissions:
-      contents: read # actions/checkout reads the repository.
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - name: results
-        env:
-          LINT: ${{ needs.lint.result }}
-          TEST: ${{ needs.test.result }}
-          AUDIT: ${{ needs.audit.result }}
-          SECRETS: ${{ needs.secrets.result }}
-        run: |
-          mkdir -p "$RUNNER_TEMP/results"
-          sh scripts/compliance-results.sh "lint=$LINT" "test=$TEST" \
-            "audit=$AUDIT" "secrets=$SECRETS" > "$RUNNER_TEMP/results/jobs.json"
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: compliance-results
-          path: ${{ runner.temp }}/results/jobs.json
-          if-no-files-found: error
-
   # trew's gate on each pull request: `trew validate` and `trew report
   # --gate`, which fails when a rule is failing or not_readable, such as
   # BASE-1's pin. It uploads nothing.
@@ -173,20 +137,29 @@ jobs:
     if: github.event_name == 'pull_request'
     permissions:
       contents: read # The reusable workflow's actions/checkout reads the repository.
-    uses: crumbkit/trew/.github/workflows/compliance.yml@725528da81a527b19b0bca7a61ceaf28d1b570da # v0.5.0
+    uses: crumbkit/trew/.github/workflows/compliance.yml@16e6aa0a8a2824a3da36bc54a9dad624fff3eac2 # v0.9.0
     with:
       gate: true
 
-  # trew's report of standards.toml with the results file, uploaded as the
-  # artifact `compliance`, which a compliance page reads. It runs in every
-  # run on main that is not a pull request. `trew report` exits with 0
-  # whatever state the rules are in, so the job fails only when
+  # trew's report of standards.toml, uploaded as the artifact `compliance`,
+  # which a compliance page reads. The reusable workflow runs `trew
+  # validate`, then `trew results from-jobs` with GitHub's `needs`, which
+  # gives each rule and case that a `[[job]]` of standards.toml judges that
+  # job's result: BASE-3 to BASE-6 and the cases of the suite `gates`. It
+  # runs after the four jobs in every run on main that is not a pull
+  # request, and when a job fails too, so a failure shows on the compliance
+  # page. `needs` reaches trew only through the environment, so no
+  # expression is interpolated into a shell command. `trew report` exits
+  # with 0 whatever state the rules are in, so the job fails only when
   # standards.toml, an index or an input is invalid.
   compliance:
-    needs: [results]
-    if: ${{ !cancelled() && needs.results.result == 'success' }}
+    needs: [lint, test, audit, secrets]
+    if: >-
+      !cancelled()
+      && github.event_name != 'pull_request'
+      && github.ref == 'refs/heads/main'
     permissions:
       contents: read # The reusable workflow's actions/checkout reads the repository.
-    uses: crumbkit/trew/.github/workflows/compliance.yml@725528da81a527b19b0bca7a61ceaf28d1b570da # v0.5.0
+    uses: crumbkit/trew/.github/workflows/compliance.yml@16e6aa0a8a2824a3da36bc54a9dad624fff3eac2 # v0.9.0
     with:
-      results-artifact: compliance-results
+      needs: ${{ toJSON(needs) }}
