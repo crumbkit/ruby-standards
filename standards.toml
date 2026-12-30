@@ -1,7 +1,7 @@
 # ruby-standards' own standards, which trew reads in the `standards` job of
 # .github/workflows/ci.yml. This repository holds a standard for other
 # repositories and adopts only crumbkit/standards' repo-standards for itself.
-# https://github.com/crumbkit/trew/blob/v0.5.0/docs/standards-toml.md
+# https://github.com/crumbkit/trew/blob/v0.9.0/docs/standards-toml.md
 # describes this file and the index.
 schema = "trew/standards/v2"
 repository = "crumbkit/ruby-standards"
@@ -13,3 +13,19 @@ set = "crumbkit/standards"
 [[adopt]]
 file = "repo-standards.toml"
 index = "standards/repo-standards.toml"
+
+# The index of repo-standards was written again for REPO-10 and REPO-11,
+# which brought in REPO-2 to REPO-9 and REPO-12. repo-standards.toml binds
+# the rules that trew 0.9.0 reports this repository meets. Each rule below
+# is one it does not meet yet, so it is an opt-out until the work that
+# adopts REPO-2 to REPO-9 in this repository lands. REPO-5, REPO-6,
+# REPO-8, REPO-9 and REPO-12 stay unbound, because trew does not measure
+# them from the files alone.
+
+[[opt_out]]
+rule = "repo-standards/REPO-2"
+reason = "ruby-standards has no .github/dependabot.yml yet. The work that adopts REPO-2 to REPO-9 in this repository adds it and removes this opt-out."
+
+[[opt_out]]
+rule = "repo-standards/REPO-7"
+reason = "ruby-standards has no DOCS.md yet. The work that adopts REPO-2 to REPO-9 in this repository adds the docs tree and removes this opt-out."
