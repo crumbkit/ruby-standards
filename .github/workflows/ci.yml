@@ -1,7 +1,8 @@
 # Checks that every rule in profiles/*.md names a concern group from
 # crumbkit/standards' shared list, that trew's write-index can write this
 # standard's index, the pins in profiles/pins.toml, the template's CI and
-# the workflows.
+# the workflows, and judges the docs tree and this repository's own
+# standards.toml with trew.
 name: CI
 
 on:
