@@ -1,0 +1,24 @@
+# Dependabot opens the weekly pull requests that move ruby-standards' pins
+# (REPO-2, REPO-3). All the version updates go in one pull request. The
+# 7-day cooldown proposes a release only once it is 7 days old, so a
+# release that is yanked soon after publication is never proposed. The
+# security updates also go in one pull request (REPO-4). Whoever merges
+# that pull request waits until its release is 24 hours old (REPO-5).
+#
+# tests/pins/projects holds files such as Package.swift and
+# rust-toolchain.toml that only tests/pins.sh reads, so repo-standards.toml
+# leaves them out of REPO-2.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      github-actions:
+        patterns: ["*"]
+      github-actions-security:
+        applies-to: security-updates
+        patterns: ["*"]

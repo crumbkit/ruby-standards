@@ -8,10 +8,23 @@ rule = "REPO-1"
 owners = ["AGENTS.md"]
 checks = ["`trew report --gate` in the `standards` job of .github/workflows/ci.yml, on every pull request"]
 
-# Every .github/dependabot.yml entry asks for weekly version updates with a
-# seven-day cooldown and groups its updates.
-# The repository has no .github/dependabot.yml yet, so no entry fails; the
-# file comes with the work that adopts REPO-2.
+# .github/dependabot.yml has an `updates` entry for every package ecosystem
+# that the repository's tracked files imply: github-actions at the root.
+[[binding]]
+rule = "REPO-2"
+owners = [".github/dependabot.yml"]
+checks = ["`trew report --gate` in the `standards` job of .github/workflows/ci.yml, on every pull request"]
+
+# tests/pins/projects holds the projects that tests/pins.sh judges
+# bin/pins against, such as a Package.swift and a rust-toolchain.toml.
+# Nothing builds them, so Dependabot has nothing to move there.
+[[exception]]
+rule = "REPO-2"
+paths = ["tests/pins/projects"]
+reason = "tests/pins/projects holds inputs to tests/pins.sh; nothing builds them."
+
+# Every .github/dependabot.yml entry checks weekly, waits 7 days and has
+# one version group.
 [[binding]]
 rule = "REPO-3"
 owners = [".github/dependabot.yml"]
@@ -19,12 +32,45 @@ checks = ["`trew report --gate` in the `standards` job of .github/workflows/ci.y
 
 # Every .github/dependabot.yml entry of an ecosystem that GitHub gives
 # security updates for has one security-updates group.
-# The repository has no .github/dependabot.yml yet, so no entry fails; the
-# file comes with the work that adopts REPO-2.
 [[binding]]
 rule = "REPO-4"
 owners = [".github/dependabot.yml"]
 checks = ["`trew report --gate` in the `standards` job of .github/workflows/ci.yml, on every pull request"]
+
+# A Dependabot security-update pull request merges only once the release
+# it moves to has been published for at least 24 hours. trew cannot judge
+# it, so standards.toml holds the review that checked it, which stays in
+# date for 365 days.
+[[binding]]
+rule = "REPO-5"
+owners = ["whoever merges a Dependabot security-update pull request"]
+checks = ["review"]
+
+# DOCS.md at the root indexes the docs tree, with one line for each doc it
+# links that says what the doc covers, and AGENTS.md links to it.
+[[binding]]
+rule = "REPO-6"
+owners = ["DOCS.md", "AGENTS.md"]
+checks = ["crumbkit/standards' docs-tree.yml in the `docs-tree` job of .github/workflows/ci.yml, on every pull request and in every run on main; the review of a pull request that changes DOCS.md checks that each line says what its doc covers"]
+
+# Each DOCS.md holds at most 400 words.
+[[binding]]
+rule = "REPO-7"
+owners = ["DOCS.md"]
+checks = ["`trew report --gate` in the `standards` job of .github/workflows/ci.yml, on every pull request"]
+
+# Each doc of the docs tree holds at most the words of its level.
+[[binding]]
+rule = "REPO-8"
+owners = ["DOCS.md", "docs/"]
+checks = ["crumbkit/standards' docs-tree.yml in the `docs-tree` job of .github/workflows/ci.yml, on every pull request and in every run on main"]
+
+# A chain of relative links from DOCS.md reaches each doc of the docs
+# tree, and every relative link in those docs leads to a file that exists.
+[[binding]]
+rule = "REPO-9"
+owners = ["DOCS.md", "docs/"]
+checks = ["crumbkit/standards' docs-tree.yml in the `docs-tree` job of .github/workflows/ci.yml, on every pull request and in every run on main"]
 
 # Every secret that the repository uses or stores has a record in
 # secrets.toml. No workflow or Dependabot file here reads a stored secret,

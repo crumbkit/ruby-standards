@@ -19,6 +19,7 @@ so a compliance report can show one concern across all of them.
 
 ```text
 README.md                    what the standard is, this index and the profile
+DOCS.md                      the index of the docs, which AGENTS.md links
 AGENTS.md                    rules for editing this repository
 adoption.md                  how an application adopts the standard, and the ruby-standards.toml format
 profiles/
@@ -38,6 +39,7 @@ standards.toml               this repository's own adoption of repo-standards
 repo-standards.toml          its map
 standards/repo-standards.toml its index
 .github/workflows/ci.yml     checks each rule's group, writes the index, and runs the tests
+.github/dependabot.yml       the weekly pull requests that move this repository's pins
 ```
 
 ## Profiles
