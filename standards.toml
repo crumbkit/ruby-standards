@@ -8,28 +8,27 @@ repository = "crumbkit/ruby-standards"
 set = "crumbkit/standards"
 
 # crumbkit/standards' repo-standards, whose REPO-1 holds each AGENTS.md to
-# at most 200 words, whose REPO-3 and REPO-4 judge .github/dependabot.yml,
-# whose REPO-10 asks for a record in secrets.toml of each secret the
-# repository uses or stores, and whose REPO-11 asks for a rotation of
-# each one that gives access. standards/repo-standards.toml is its
-# index, which trew's scripts/write-index writes from
-# crumbkit/standards' commit.
+# at most 200 words, whose REPO-2 to REPO-5 judge .github/dependabot.yml
+# and the merging of Dependabot's pull requests, whose REPO-6 to REPO-9
+# judge DOCS.md and the docs tree, whose REPO-10 asks for a record in
+# secrets.toml of each secret the repository uses or stores, and whose
+# REPO-11 asks for a rotation of each one that gives access.
+# standards/repo-standards.toml is its index, which trew's
+# scripts/write-index writes from crumbkit/standards' commit. REPO-12
+# stays unbound.
 [[adopt]]
 file = "repo-standards.toml"
 index = "standards/repo-standards.toml"
 
-# The index of repo-standards was written again for REPO-10 and REPO-11,
-# which brought in REPO-2 to REPO-9 and REPO-12. repo-standards.toml binds
-# the rules that trew 0.9.0 reports this repository meets. Each rule below
-# is one it does not meet yet, so it is an opt-out until the work that
-# adopts REPO-2 to REPO-9 in this repository lands. REPO-5, REPO-6,
-# REPO-8, REPO-9 and REPO-12 stay unbound, because trew does not measure
-# them from the files alone.
-
-[[opt_out]]
-rule = "repo-standards/REPO-2"
-reason = "ruby-standards has no .github/dependabot.yml yet. The work that adopts REPO-2 to REPO-9 in this repository adds it and removes this opt-out."
-
-[[opt_out]]
-rule = "repo-standards/REPO-7"
-reason = "ruby-standards has no DOCS.md yet. The work that adopts REPO-2 to REPO-9 in this repository adds the docs tree and removes this opt-out."
+# trew cannot judge REPO-5, so the review of the pull request that bound
+# it checked every Dependabot security-update pull request merged in the
+# year before 2026-12-31, with the time its release was published and the
+# time it merged, and it fails any that merged less than 24 hours after
+# its release. ruby-standards had merged none: GitHub listed no merged
+# Dependabot pull request for it. The review stays in date for 365 days,
+# and its renewal lists the merges of the year since.
+[[review]]
+rule = "repo-standards/REPO-5"
+by = "the review report of the pull request that bound REPO-5 to REPO-9"
+on = 2026-12-31
+max_age_days = 365

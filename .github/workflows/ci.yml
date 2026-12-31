@@ -1,7 +1,8 @@
 # Checks that every rule in profiles/*.md names a concern group from
 # crumbkit/standards' shared list, that trew's write-index can write this
 # standard's index, the pins in profiles/pins.toml, the template's CI and
-# the workflows.
+# the workflows, and judges the docs tree and this repository's own
+# standards.toml with trew.
 name: CI
 
 on:
@@ -94,10 +95,32 @@ jobs:
   # record in secrets.toml for each secret a workflow reads. The reusable
   # workflow runs `trew validate` and `trew report --gate`, which fails when
   # a rule is failing or not_readable, and uploads nothing.
+  #
+  # It takes REPO-6, REPO-8 and REPO-9 from the `docs-tree` job's results
+  # artifact. `!cancelled()` keeps it running when `docs-tree` fails, so it
+  # then finds no results file and fails, where a skipped job would count
+  # as passed.
   standards:
-    if: github.event_name == 'pull_request'
+    needs: [docs-tree]
+    if: >-
+      !cancelled()
+      && github.event_name == 'pull_request'
     permissions:
       contents: read # The reusable workflow's actions/checkout reads the repository.
     uses: crumbkit/trew/.github/workflows/compliance.yml@16e6aa0a8a2824a3da36bc54a9dad624fff3eac2 # v0.9.0
     with:
+      results-artifact: docs-tree
       gate: true
+
+  # REPO-6, REPO-8 and REPO-9: crumbkit/standards' docs-tree.yml runs
+  # bin/docs-tree from the commit that standards/repo-standards.toml names,
+  # and the pin below is that same commit, so the two move together. It
+  # runs without `gate`, so it uploads the results as the artifact
+  # `docs-tree` in every run, and fails only when the script cannot run.
+  # `standards` passes the artifact to trew's gate, so a pull request fails
+  # when DOCS.md, a doc's word budget or a link of the docs tree breaks a
+  # rule.
+  docs-tree:
+    permissions:
+      contents: read # The reusable workflow's actions/checkout reads the repository.
+    uses: crumbkit/standards/.github/workflows/docs-tree.yml@4a577b7c8d7c425816483fe03c642a2d406b474a
