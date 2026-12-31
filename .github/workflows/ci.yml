@@ -43,11 +43,11 @@ jobs:
           path: standards
           fetch-depth: 0
           persist-credentials: false
-      # trew v0.5.0, whose write-index writes trew/index/v3.
+      # trew v0.9.0, whose write-index writes trew/index/v5.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: crumbkit/trew
-          ref: 725528da81a527b19b0bca7a61ceaf28d1b570da
+          ref: 16e6aa0a8a2824a3da36bc54a9dad624fff3eac2
           path: trew
           persist-credentials: false
       - name: rule-groups
@@ -88,14 +88,16 @@ jobs:
       - name: workflows
         run: pipx run zizmor==1.31.1 .github/workflows templates/ci.yml
 
-  # trew's judgement of standards.toml, whose one rule, REPO-1, holds each
-  # AGENTS.md to at most 200 words (repo-standards.toml). The reusable
+  # trew's judgement of standards.toml, whose rules are the ones of
+  # repo-standards that repo-standards.toml binds, such as REPO-1, which
+  # holds each AGENTS.md to at most 200 words, and REPO-10, which needs a
+  # record in secrets.toml for each secret a workflow reads. The reusable
   # workflow runs `trew validate` and `trew report --gate`, which fails when
   # a rule is failing or not_readable, and uploads nothing.
   standards:
     if: github.event_name == 'pull_request'
     permissions:
       contents: read # The reusable workflow's actions/checkout reads the repository.
-    uses: crumbkit/trew/.github/workflows/compliance.yml@725528da81a527b19b0bca7a61ceaf28d1b570da # v0.5.0
+    uses: crumbkit/trew/.github/workflows/compliance.yml@16e6aa0a8a2824a3da36bc54a9dad624fff3eac2 # v0.9.0
     with:
       gate: true
